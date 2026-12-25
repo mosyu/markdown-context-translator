@@ -66,13 +66,19 @@ export function formatLanguageModelError(error: unknown): string {
   return 'An unexpected error occurred during translation.';
 }
 
-const PREFERRED_FAST_FAMILIES = ['gpt-4o-mini', 'gpt-4.1', 'gpt-4o', 'claude-3.5-sonnet'];
+export const DEFAULT_PREFERRED_MODEL_FAMILIES: readonly string[] = [
+  'gpt-4.1',
+  'gpt-4o',
+  'gpt-4o-mini',
+];
 const REQUEST_TIMEOUT_MS = 30_000;
 
 export class VsCodeLanguageModelAdapter implements LanguageModelAdapter {
   constructor(
     private readonly getPreferredModelId: () => string,
     private readonly setPreferredModelId: (modelId: string) => Promise<void>,
+    private readonly getPreferredModelFamilies: () => readonly string[] = () =>
+      DEFAULT_PREFERRED_MODEL_FAMILIES,
     private readonly log?: (message: string) => void
   ) {}
 
@@ -115,11 +121,28 @@ export class VsCodeLanguageModelAdapter implements LanguageModelAdapter {
 
     const copilotModels = await vscode.lm.selectChatModels({ vendor: 'copilot' });
     if (copilotModels.length > 0) {
-      for (const family of PREFERRED_FAST_FAMILIES) {
-        const match = copilotModels.find((m) => m.family.toLowerCase().includes(family));
-        if (match) {
-          this.log?.(`Resolved copilot model: ${match.id} (${match.family})`);
-          return match;
+      const configuredFamilies = this.getPreferredModelFamilies()
+        .map((f) => f.trim().toLowerCase())
+        .filter(Boolean);
+      const families =
+        configuredFamilies.length > 0 ? configuredFamilies : DEFAULT_PREFERRED_MODEL_FAMILIES;
+
+      for (const family of families) {
+        const exactMatch = copilotModels.find((m) => m.family.toLowerCase() === family);
+        if (exactMatch) {
+          this.log?.(`Resolved copilot model: ${exactMatch.id} (${exactMatch.family})`);
+          return exactMatch;
+        }
+        const prefixMatch = copilotModels.find((m) => {
+          const lower = m.family.toLowerCase();
+          if (family === 'gpt-4o' && lower.includes('mini')) {
+            return false;
+          }
+          return lower.startsWith(family);
+        });
+        if (prefixMatch) {
+          this.log?.(`Resolved copilot model: ${prefixMatch.id} (${prefixMatch.family})`);
+          return prefixMatch;
         }
       }
       this.log?.(`Resolved fallback copilot model: ${copilotModels[0].id} (${copilotModels[0].family})`);

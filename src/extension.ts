@@ -8,7 +8,11 @@ import {
   normalizePreviewUiSettings,
 } from './shared/contracts';
 import { TranslationCoordinator } from './translation/coordinator';
-import { LanguageModelAdapter, VsCodeLanguageModelAdapter } from './translation/vscodeModel';
+import {
+  DEFAULT_PREFERRED_MODEL_FAMILIES,
+  LanguageModelAdapter,
+  VsCodeLanguageModelAdapter,
+} from './translation/vscodeModel';
 
 const CONFIG_SECTION = 'markdownContextTranslator';
 
@@ -40,6 +44,19 @@ function getPreferredModelId(): string {
   return vscode.workspace
     .getConfiguration(CONFIG_SECTION)
     .get<string>('preferredModelId', '');
+}
+
+function getPreferredModelFamilies(): readonly string[] {
+  const configured = vscode.workspace
+    .getConfiguration(CONFIG_SECTION)
+    .get<string[]>('preferredModelFamilies');
+  if (!Array.isArray(configured)) {
+    return DEFAULT_PREFERRED_MODEL_FAMILIES;
+  }
+  const cleaned = configured
+    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim());
+  return cleaned.length > 0 ? cleaned : DEFAULT_PREFERRED_MODEL_FAMILIES;
 }
 
 async function setPreferredModelId(modelId: string): Promise<void> {
@@ -74,7 +91,12 @@ export function activate(context: vscode.ExtensionContext) {
 
   const modelAdapter: LanguageModelAdapter = useMockModel
     ? createFakeTestAdapter()
-    : new VsCodeLanguageModelAdapter(getPreferredModelId, setPreferredModelId, log);
+    : new VsCodeLanguageModelAdapter(
+        getPreferredModelId,
+        setPreferredModelId,
+        getPreferredModelFamilies,
+        log
+      );
 
   const coordinatorRef: { current?: TranslationCoordinator } = {};
 

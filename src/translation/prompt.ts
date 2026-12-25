@@ -15,6 +15,7 @@ export function buildTranslationPrompt(input: TranslationPromptInput): string {
 
   const rules = [
     '- Output ONLY the translation of <selected_text>, with no quotes, labels, explanations, or translations of surrounding context.',
+    '- Use idiomatic target-language phrasing and word order for technical documentation; translate compound modifiers naturally rather than word-for-word (for example, "role-based access control" -> "基于角色的访问控制", not "角色基于访问控制").',
     '- Do NOT translate proper technical nouns, cloud service/product names, abbreviations, code identifiers, or API names when the context indicates they refer to a specific technical concept or product (for example, keep "Key Vault" or "vault" in English when the context refers to Azure Key Vault rather than translating it as "保险库"; similarly keep terms like RBAC, Managed Identity, Tenant, Token, Endpoint, Pod, SKU, etc. in English when standard in technical Chinese).',
     '- Preserve the natural tone and accurate technical meaning in the given paragraph context.',
   ];

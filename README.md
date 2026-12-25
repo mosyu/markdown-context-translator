@@ -20,7 +20,8 @@ A VS Code extension that adds contextual AI translation directly inside VS Code'
 ## Settings & Commands
 
 - `markdownContextTranslator.targetLanguage` (default: `Simplified Chinese`) — target language for translations.
-- `markdownContextTranslator.preferredModelId` (default: empty) — preferred VS Code Language Model ID. Leave empty to pick a fast available model automatically.
+- `markdownContextTranslator.preferredModelId` (default: empty) — preferred VS Code Language Model ID. Takes precedence over `preferredModelFamilies` when set.
+- `markdownContextTranslator.preferredModelFamilies` (default: `["gpt-4.1", "gpt-4o", "gpt-4o-mini"]`) — ordered list of preferred model families used when `preferredModelId` is empty.
 - `markdownContextTranslator.closeOnOutsideClick` (default: `true`) — automatically close the translation popup when clicking outside of it.
 - `markdownContextTranslator.triggerDotSize` (default: `7`, range `4–18`) — diameter in pixels of the trigger dot shown near selected text.
 - `markdownContextTranslator.popupPlacement` (`above` | `below`, default: `above`) — preferred position of the translation popup relative to the selected text.

@@ -2,7 +2,7 @@
   "name": "markdown-context-translator",
   "displayName": "Markdown Context Translator",
   "description": "Select words or sentences in VS Code built-in Markdown Preview and translate them with paragraph context using VS Code Language Models.",
-  "version": "0.1.8",
+  "version": "0.1.10",
   "publisher": "local-dev",
   "engines": {
     "vscode": "^1.95.0"
@@ -42,7 +42,19 @@
         "markdownContextTranslator.preferredModelId": {
           "type": "string",
           "default": "",
-          "description": "Preferred VS Code Language Model ID (for example from the 'Markdown Context Translator: Select AI Model' command). Leave empty to pick a fast available model automatically."
+          "description": "Preferred VS Code Language Model ID (for example from the 'Markdown Context Translator: Select AI Model' command). Takes precedence over preferredModelFamilies when set."
+        },
+        "markdownContextTranslator.preferredModelFamilies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "gpt-4.1",
+            "gpt-4o",
+            "gpt-4o-mini"
+          ],
+          "description": "Ordered list of preferred model families used when preferredModelId is empty."
         },
         "markdownContextTranslator.closeOnOutsideClick": {
           "type": "boolean",
