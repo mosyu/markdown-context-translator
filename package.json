@@ -1,0 +1,92 @@
+{
+  "name": "markdown-context-translator",
+  "displayName": "Markdown Context Translator",
+  "description": "Select words or sentences in VS Code built-in Markdown Preview and translate them with paragraph context using VS Code Language Models.",
+  "version": "0.1.8",
+  "publisher": "local-dev",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onCommand:markdownContextTranslator.selectModel",
+    "onUri"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": [
+      "./dist/preview.js"
+    ],
+    "markdown.previewStyles": [
+      "./media/preview.css"
+    ],
+    "commands": [
+      {
+        "command": "markdownContextTranslator.selectModel",
+        "title": "Select AI Model",
+        "category": "Markdown Context Translator"
+      }
+    ],
+    "configuration": {
+      "title": "Markdown Context Translator",
+      "properties": {
+        "markdownContextTranslator.targetLanguage": {
+          "type": "string",
+          "default": "Simplified Chinese",
+          "description": "Default target language for contextual translations."
+        },
+        "markdownContextTranslator.preferredModelId": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred VS Code Language Model ID (for example from the 'Markdown Context Translator: Select AI Model' command). Leave empty to pick a fast available model automatically."
+        },
+        "markdownContextTranslator.closeOnOutsideClick": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically close the translation popup when clicking outside of it."
+        },
+        "markdownContextTranslator.triggerDotSize": {
+          "type": "number",
+          "default": 7,
+          "minimum": 4,
+          "maximum": 18,
+          "description": "Diameter in pixels of the selection trigger dot shown near selected text (4–18)."
+        },
+        "markdownContextTranslator.popupPlacement": {
+          "type": "string",
+          "enum": [
+            "above",
+            "below"
+          ],
+          "enumDescriptions": [
+            "Show the translation popup above the selected text (falls back to below if near the top edge).",
+            "Show the translation popup below the selected text (falls back to above if near the bottom edge)."
+          ],
+          "default": "above",
+          "description": "Preferred position of the translation popup relative to the selected text."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "node --test test/*.test.mjs",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.18.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  }
+}
